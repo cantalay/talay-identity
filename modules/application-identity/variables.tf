@@ -36,13 +36,13 @@ variable "realm_roles" {
   type = set(string)
 
   validation {
-    condition     = contains(var.realm_roles, var.default_role)
-    error_message = "default_role realm_roles içinde olmalı."
+    condition     = var.default_role == null || contains(var.realm_roles, coalesce(var.default_role, "-"))
+    error_message = "default_role null ya da realm_roles içinde olmalı."
   }
 }
 
 variable "default_role" {
-  description = "Yeni kullanıcılara otomatik atanan realm rolü."
+  description = "Yeni kullanıcılara otomatik atanan realm rolü; null: hiçbir uygulama rolü otomatik atanmaz."
   type        = string
   default     = "user"
 }

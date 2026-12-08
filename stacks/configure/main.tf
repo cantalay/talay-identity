@@ -254,3 +254,68 @@ resource "keycloak_openid_client_service_account_role" "todogi_worker" {
   client_id               = data.keycloak_openid_client.todogi_realm_management.id
   role                    = "manage-users"
 }
+
+# BS Coach (spor kulübü / antrenör uygulaması; ~/home-projects/bs-coach docs/30-kimlik-keycloak.md): kayıt açık (uygulamanın
+# kendi formu), giriş yalnız auth-gateway (/auth/bscoach/*); tarayıcı (PKCE) istemcisi yok, web alan adı henüz yok.
+# Realm rolleri kaba uygulama türüdür (coach hoca, manager yönetici, guardian veli, athlete sporcu; bir kullanıcıda birden
+# çok olabilir). Varsayılan rol YOK: roller uygulama içi davet/onboarding ile bscoach-backend servis hesabı tarafından atanır;
+# kulüp bazlı ince yetki uygulama DB'sinde. platform_admin: süper yönetici, yalnız Keycloak admin konsolundan atanır.
+# Mobil oturum offline token (auth-gateway GATEWAY_REALMS_BSCOACH_OFFLINEACCESS), 30 gün hareketsizlikte düşer.
+# E-posta onayı/parola sıfırlama gateway bağlantılarıyla (Keycloak sayfası yok): verify_email false; gönderici alan adı TODO.
+# Google/Apple henüz kapalı (todogi_social_login deseni: bscoach_social_login + bscoach_apple_p8 + gateway_redirect_uris).
+module "bscoach_identity" {
+  source = "../../modules/application-identity"
+
+  keycloak_url                = var.keycloak_url
+  realm_name                  = "bscoach"
+  display_name                = "BS Coach"
+  browser_clients             = {}
+  realm_roles                 = ["coach", "manager", "guardian", "athlete", "platform_admin"]
+  default_role                = null
+  registration_allowed        = true
+  gateway_client_enabled      = true
+  gateway_admin_client_secret = lookup(var.gateway_admin_client_secrets, "bscoach", null)
+  sso_session_idle_timeout    = "720h"
+  offline_access_enabled      = true
+  verify_email                = false
+  person_name_optional        = true
+}
+
+# BS Coach backend yönetim istemcisi (client_credentials): davet/onboarding'de kullanıcıya realm rolü atar (coach/manager/
+# guardian/athlete; platform_admin'i ATAMAZ, uygulama kodu buna izin vermemeli) ve hesap silmede Keycloak kullanıcısını siler.
+# Yalnız realm-management manage-users + view-realm (rol eşlemesi için realm rollerini okur). Sır Vault kv/apps/bscoach/api
+# KEYCLOAK_ADMIN_CLIENT_SECRET'tan TF_VAR_bscoach_backend_client_secret ile (write-only, state'e yazılmaz).
+resource "keycloak_openid_client" "bscoach_backend" {
+  realm_id  = module.bscoach_identity.realm
+  client_id = "bscoach-backend"
+  name      = "BS Coach Backend"
+  enabled   = true
+
+  access_type                  = "CONFIDENTIAL"
+  service_accounts_enabled     = true
+  standard_flow_enabled        = false
+  implicit_flow_enabled        = false
+  direct_access_grants_enabled = false
+  valid_redirect_uris          = []
+  web_origins                  = []
+  # Yalnız aşağıdaki realm-management rolleri token'a girer; ek yetki vermez.
+  full_scope_allowed       = true
+  client_secret_wo         = var.bscoach_backend_client_secret
+  client_secret_wo_version = "1"
+}
+
+data "keycloak_openid_client" "bscoach_realm_management" {
+  realm_id  = module.bscoach_identity.realm
+  client_id = "realm-management"
+  # Realm adı plan anında bilinir; okuma realm oluşturulduktan sonraya ertelensin.
+  depends_on = [module.bscoach_identity]
+}
+
+resource "keycloak_openid_client_service_account_role" "bscoach_backend" {
+  for_each = toset(["manage-users", "view-realm"])
+
+  realm_id                = module.bscoach_identity.realm
+  service_account_user_id = keycloak_openid_client.bscoach_backend.service_account_user_id
+  client_id               = data.keycloak_openid_client.bscoach_realm_management.id
+  role                    = each.key
+}

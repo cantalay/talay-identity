@@ -49,3 +49,11 @@ output "tela_identity" {
     roles   = module.tela_identity.roles
   }
 }
+
+output "bscoach_identity" {
+  value = {
+    realm   = module.bscoach_identity.realm
+    clients = merge(module.bscoach_identity.clients, { backend = keycloak_openid_client.bscoach_backend.client_id })
+    roles   = module.bscoach_identity.roles
+  }
+}
