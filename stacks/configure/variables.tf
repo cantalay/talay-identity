@@ -135,3 +135,11 @@ variable "todogi_worker_client_secret" {
   sensitive   = true
   ephemeral   = true
 }
+
+variable "bscoach_backend_client_secret" {
+  description = "bscoach-backend (rol atama + hesap silme) client secret'ı (write-only). Vault kv/apps/bscoach/api KEYCLOAK_ADMIN_CLIENT_SECRET'tan TF_VAR ile verilir; state'e yazılmaz."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}

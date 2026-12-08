@@ -69,7 +69,11 @@ resource "keycloak_role" "realm" {
 resource "keycloak_default_roles" "application" {
   realm_id = keycloak_realm.application.id
   # offline_access Keycloak'ın yerleşik rolüdür; açılırsa mobil oturum (auth-gateway OFFLINEACCESS) offline token alır.
-  default_roles = concat([keycloak_role.realm[var.default_role].name], var.offline_access_enabled ? ["offline_access"] : [])
+  # default_role null: yeni kullanıcıya uygulama rolü verilmez (rol uygulama içi davet/onboarding ile atanır; bscoach).
+  default_roles = concat(
+    var.default_role == null ? [] : [keycloak_role.realm[var.default_role].name],
+    var.offline_access_enabled ? ["offline_access"] : [],
+  )
 }
 
 resource "keycloak_openid_client" "browser" {
