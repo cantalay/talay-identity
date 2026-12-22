@@ -183,13 +183,20 @@ module "todogi_identity" {
       root_url = var.todogi_web_url
     }
   }
-  realm_roles                 = ["user"]
-  default_role                = "user"
-  registration_allowed        = true
-  gateway_client_enabled      = true
-  gateway_client_id           = "auth"
-  gateway_admin_client_id     = "auth-gateway-admin"
-  gateway_redirect_uris       = ["${var.todogi_web_url}/signin/callback", "todogi://auth"]
+  # admin: yönetim paneli (admin.todogi.net, todogi-api /v1/admin/*). Varsayılan değil; yalnız elle atanır
+  # (yönetim konsolu ya da todogi-be docs/RUNBOOK "Yönetim paneli"). Kayıtla gelen rol yine yalnız user.
+  realm_roles             = ["user", "admin"]
+  default_role            = "user"
+  registration_allowed    = true
+  gateway_client_enabled  = true
+  gateway_client_id       = "auth"
+  gateway_admin_client_id = "auth-gateway-admin"
+  # Yönetim paneli Google/Apple girişi aynı gateway istemcisiyle (kc_idp_hint), dönüş admin.todogi.net/signin/callback.
+  gateway_redirect_uris = [
+    "${var.todogi_web_url}/signin/callback",
+    "${var.todogi_admin_url}/signin/callback",
+    "todogi://auth",
+  ]
   gateway_base_url            = var.todogi_web_url
   gateway_admin_client_secret = lookup(var.gateway_admin_client_secrets, "todogi", null)
   sso_session_idle_timeout    = "720h"
