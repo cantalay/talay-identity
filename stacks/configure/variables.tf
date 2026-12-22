@@ -54,6 +54,12 @@ variable "todogi_web_url" {
   default     = "https://todogi.net"
 }
 
+variable "todogi_admin_url" {
+  description = "ToDoGi yönetim paneli adresi (gateway sosyal giriş dönüşü /signin/callback)."
+  type        = string
+  default     = "https://admin.todogi.net"
+}
+
 variable "gateway_admin_client_secrets" {
   description = "Realm adına göre <realm>-gateway-admin secret'ları (write-only). Vault kv/apps/todogi/keycloak GATEWAY_REALMS_<REALM>_ADMINCLIENTSECRET değerlerinden TF_VAR ile verilir."
   type        = map(string)
