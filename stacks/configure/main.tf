@@ -283,9 +283,11 @@ module "bscoach_identity" {
   gateway_client_enabled      = true
   gateway_admin_client_secret = lookup(var.gateway_admin_client_secrets, "bscoach", null)
   sso_session_idle_timeout    = "720h"
-  offline_access_enabled      = true
-  verify_email                = false
-  person_name_optional        = true
+  # Salonda zayıf internet: yanıtı kaybolan yenileme bir kez daha denenebilir (yoksa koç yeniden giriş yapar).
+  refresh_token_max_reuse = 1
+  offline_access_enabled  = true
+  verify_email            = false
+  person_name_optional    = true
 }
 
 # BS Coach backend yönetim istemcisi (client_credentials): davet/onboarding'de kullanıcıya realm rolü atar (coach/manager/

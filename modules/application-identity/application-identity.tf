@@ -30,7 +30,7 @@ resource "keycloak_realm" "application" {
   sso_session_idle_timeout = var.sso_session_idle_timeout
   sso_session_max_lifespan = var.sso_session_max_lifespan
   revoke_refresh_token     = true
-  refresh_token_max_reuse  = 0
+  refresh_token_max_reuse  = var.refresh_token_max_reuse
 
   password_policy = "length(12) and digits(1) and lowerCase(1) and upperCase(1) and specialChars(1) and passwordHistory(5) and notUsername"
 

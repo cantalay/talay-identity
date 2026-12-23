@@ -103,6 +103,17 @@ variable "sso_session_idle_timeout" {
   default     = "168h"
 }
 
+variable "refresh_token_max_reuse" {
+  description = "Tek kullanımlık yenileme token'ının kaç kez daha kabul edileceği. 1: yanıtı ağda kaybolan yenileme tekrar denenebilir (mobil, zayıf bağlantı)."
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = contains([0, 1], var.refresh_token_max_reuse)
+    error_message = "refresh_token_max_reuse 0 ya da 1 olmalı."
+  }
+}
+
 variable "offline_access_enabled" {
   description = "Kullanıcılara offline_access rolü verilir (varsayılan roller). auth-gateway'de GATEWAY_REALMS_<REALM>_OFFLINEACCESS=true ile birlikte: mobil oturum kullanıldıkça düşmez (offline oturum hareketsizliği; SSO üst sınırı uygulanmaz)."
   type        = bool
