@@ -198,13 +198,15 @@ variable "social_link_existing_accounts" {
     idp-auto-link-verified-only): yalnız e-postası onaylı, e-postası aynı ve sağlayıcının kefil olduğu hesaba bağlar; değilse
     bağlamaz, istemciye error_description=account_exists_unverified (ya da account_exists) döner. "any": Keycloak idp-auto-link,
     doğrulamadan bağlar; verify_email=false realm'de önceden hesap ele geçirmeye açıktır, yalnız eklentiler yüklenemiyorsa.
+    "claim-unverified" (idp-auto-link-claim-unverified): verified-only gibi, ama onaysız hesabı reddetmez; eski parolasını,
+    bağlarını ve oturumlarını silip e-postasını onaylar ve bağlar.
   EOT
   type        = string
   default     = "verified-only"
 
   validation {
-    condition     = contains(["verified-only", "any"], var.social_link_existing_accounts)
-    error_message = "social_link_existing_accounts \"verified-only\" ya da \"any\" olmalı."
+    condition     = contains(["verified-only", "claim-unverified", "any"], var.social_link_existing_accounts)
+    error_message = "social_link_existing_accounts \"verified-only\", \"claim-unverified\" ya da \"any\" olmalı."
   }
 }
 

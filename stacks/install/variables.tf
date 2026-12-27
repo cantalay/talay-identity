@@ -35,7 +35,7 @@ variable "vault_keycloak_key" {
 variable "providers_image" {
   description = "Keycloak eklentileri imajı (github.com/cantalay/talay-keycloak-providers, etiket + digest; herkese açık). Boş: eklenti yok."
   type        = string
-  default     = "ghcr.io/cantalay/talay-keycloak-providers:sha-91d66c2@sha256:0e665ace2de68b9cce5a6e019bbe8da115baed5074cbeec3089ac59f8e371313"
+  default     = "ghcr.io/cantalay/talay-keycloak-providers:sha-7a47850@sha256:9f2fdc87016be3a6ecff82199d6daaa1b48c016abd80f89efef0f24a142a9a67"
 }
 
 variable "vault_realm_secrets_key" {
