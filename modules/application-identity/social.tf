@@ -16,8 +16,9 @@ locals {
   apple_enabled  = local.social_enabled && try(var.social_login.apple, null) != null
   social_guard   = local.social_enabled && var.social_unverified_guard
   social_auto_link_authenticator = {
-    "verified-only" = "idp-auto-link-verified-only"
-    "any"           = "idp-auto-link"
+    "verified-only"    = "idp-auto-link-verified-only"
+    "claim-unverified" = "idp-auto-link-claim-unverified"
+    "any"              = "idp-auto-link"
   }[var.social_link_existing_accounts]
 }
 

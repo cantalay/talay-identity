@@ -168,6 +168,8 @@ module "tela_identity" {
   social_login                = var.tela_social_login
   social_apple_p8             = var.tela_apple_p8
   person_name_optional        = true
+  # Üyelerin çoğu e-postasını onaylamadan kullanıyor: aynı adresle Google/Apple gelince reddetmek yerine birleştir (2026-12-27)
+  social_link_existing_accounts = "claim-unverified"
 }
 
 # ToDoGi (görev + liste + ev bütçesi; todogi-be/talay.yaml): kayıt açık (uygulamanın kendi formu), giriş auth-gateway
