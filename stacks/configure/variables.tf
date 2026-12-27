@@ -192,3 +192,46 @@ variable "tela_apple_p8" {
   sensitive   = true
   ephemeral   = true
 }
+
+variable "bscoach_web_url" {
+  type    = string
+  default = "https://bscoach.net"
+}
+
+variable "bscoach_social_login" {
+  description = "BS Coach Google / Apple ile giriş (modül social_login; ToDoGi deseni). Sırlar Keycloak kasası referansıdır (Vault kv/platform/keycloak-realm-vault bscoach_googleclientsecret, bscoach_applep8); kimlikler gizli değildir. null: kapalı."
+  type = object({
+    google = optional(object({
+      client_id         = string
+      client_secret_ref = string
+    }))
+    apple = optional(object({
+      client_id   = string
+      team_id     = string
+      key_id      = string
+      p8_ref      = string
+      store_token = optional(bool, true)
+    }))
+  })
+  default = {
+    google = {
+      client_id         = "163455508608-rjadr8t23q16ckt35hd6nva7v4a39m12.apps.googleusercontent.com"
+      client_secret_ref = "$${vault.googleclientsecret}"
+    }
+    apple = {
+      client_id   = "com.cantalay.bscoach.signin"
+      team_id     = "LPQN4SDJY6"
+      key_id      = "USFFSRN46K"
+      p8_ref      = "$${vault.applep8}"
+      store_token = true
+    }
+  }
+}
+
+variable "bscoach_apple_p8" {
+  description = "BS Coach Apple .p8 içeriği (write-only, ephemeral; state'e yazılmaz). Vault kv/platform/keycloak-realm-vault bscoach_applep8 alanından TF_VAR_bscoach_apple_p8 ile verilir."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}

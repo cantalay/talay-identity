@@ -286,6 +286,8 @@ module "bscoach_identity" {
   default_role                = null
   registration_allowed        = true
   gateway_client_enabled      = true
+  gateway_redirect_uris       = ["${var.bscoach_web_url}/signin/callback", "bscoach://auth"]
+  gateway_base_url            = var.bscoach_web_url
   gateway_admin_client_secret = lookup(var.gateway_admin_client_secrets, "bscoach", null)
   sso_session_idle_timeout    = "720h"
   # Salonda zayıf internet: yanıtı kaybolan yenileme bir kez daha denenebilir (yoksa koç yeniden giriş yapar).
@@ -293,6 +295,10 @@ module "bscoach_identity" {
   offline_access_enabled  = true
   verify_email            = false
   person_name_optional    = true
+  # Google/Apple (İP-76). Yaş kapısı, onaylar ve davet kuralı bscoach-api'de: tamamlanmamış sosyal hesap hiçbir veri görmez.
+  # Hesap silinince Apple izni iptal edilir (talay-keycloak-providers apple-token-revoker; store_token).
+  social_login    = var.bscoach_social_login
+  social_apple_p8 = var.bscoach_apple_p8
 }
 
 # BS Coach backend yönetim istemcisi (client_credentials): davet/onboarding'de kullanıcıya realm rolü atar (coach/manager/
@@ -321,8 +327,8 @@ resource "keycloak_openid_client" "bscoach_backend" {
 data "keycloak_openid_client" "bscoach_realm_management" {
   realm_id  = module.bscoach_identity.realm
   client_id = "realm-management"
-  # Realm adı plan anında bilinir; okuma realm oluşturulduktan sonraya ertelensin.
-  depends_on = [module.bscoach_identity]
+  # depends_on = [module.bscoach_identity] YOK (İP-76): modülde herhangi bir değişiklik beklerken okuma apply'a ertelenir,
+  # client_id "bilinmiyor" olur ve aşağıdaki roller silinip yeniden oluşturulurdu (hesap silme yetkisi o arada düşer).
 }
 
 resource "keycloak_openid_client_service_account_role" "bscoach_backend" {
