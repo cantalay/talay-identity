@@ -159,6 +159,9 @@ variable "social_login" {
       team_id   = string
       key_id    = string
       p8_ref    = string
+      # Apple yenileme belirteci bağda saklanır: hesap silinince izin Apple'da iptal edilir (talay-keycloak-providers
+      # apple-token-revoker; App Store 5.1.1(v)). Açılmadan önce girmiş kullanıcınınki sonraki girişinde saklanır.
+      store_token = optional(bool, false)
     }))
   })
   default = null
