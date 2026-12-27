@@ -163,10 +163,11 @@ variable "tela_social_login" {
       client_secret_ref = string
     }))
     apple = optional(object({
-      client_id = string
-      team_id   = string
-      key_id    = string
-      p8_ref    = string
+      client_id   = string
+      team_id     = string
+      key_id      = string
+      p8_ref      = string
+      store_token = optional(bool, true)
     }))
   })
   default = {
@@ -175,10 +176,11 @@ variable "tela_social_login" {
       client_secret_ref = "$${vault.googleclientsecret}"
     }
     apple = {
-      client_id = "com.cantalay.tela.signin"
-      team_id   = "LPQN4SDJY6"
-      key_id    = "4449ULL95U"
-      p8_ref    = "$${vault.applep8}"
+      client_id   = "com.cantalay.tela.signin"
+      team_id     = "LPQN4SDJY6"
+      key_id      = "4449ULL95U"
+      p8_ref      = "$${vault.applep8}"
+      store_token = true
     }
   }
 }

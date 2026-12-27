@@ -122,7 +122,7 @@ resource "keycloak_oidc_identity_provider" "apple" {
   authorization_url             = "https://appleid.apple.com/auth/authorize"
   token_url                     = "https://appleid.apple.com/auth/token"
   trust_email                   = true
-  store_token                   = false
+  store_token                   = var.social_login.apple.store_token
   sync_mode                     = "IMPORT"
   hide_on_login_page            = true
   default_scopes                = "name email"
