@@ -147,7 +147,8 @@ module "notify_identity" {
 # Tela (IPTV & Social TV & Creator platformu, kod adı; tela-core/talay.yaml): kayıt açık (web/mobil kendi formu), giriş
 # yalnız auth-gateway (/auth/tela/*); tarayıcı (PKCE) client'ı yok. İzinler tela-api'de rollere göre (Permissions.java);
 # yönetim rolleri Keycloak admin konsolundan atanır. TV'ler kendi cihaz jetonunu kullanır (ADR-T004), Keycloak oturumu değil.
-# Mobil oturum 30 gün hareketsizlikte düşer (90 gün üst sınır). Sosyal giriş dönüşü: tela://callback.
+# Mobil oturum 30 gün hareketsizlikte düşer (90 gün üst sınır). Google/Apple: tela_social_login; dönüş web'de
+# telatv.net/auth/callback, uygulamada tela://callback. Sağlayıcı ad vermezse Keycloak profil sayfası açılmasın diye ad isteğe bağlı.
 module "tela_identity" {
   source = "../../modules/application-identity"
 
@@ -160,9 +161,13 @@ module "tela_identity" {
   default_role                = "user"
   registration_allowed        = true
   gateway_client_enabled      = true
-  gateway_redirect_uris       = ["tela://callback"]
+  gateway_redirect_uris       = ["${var.tela_web_url}/auth/callback", "tela://callback"]
+  gateway_base_url            = var.tela_web_url
   gateway_admin_client_secret = lookup(var.gateway_admin_client_secrets, "tela", null)
   sso_session_idle_timeout    = "720h"
+  social_login                = var.tela_social_login
+  social_apple_p8             = var.tela_apple_p8
+  person_name_optional        = true
 }
 
 # ToDoGi (görev + liste + ev bütçesi; todogi-be/talay.yaml): kayıt açık (uygulamanın kendi formu), giriş auth-gateway

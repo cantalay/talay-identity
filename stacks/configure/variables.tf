@@ -149,3 +149,44 @@ variable "bscoach_backend_client_secret" {
   sensitive   = true
   ephemeral   = true
 }
+
+variable "tela_web_url" {
+  type    = string
+  default = "https://telatv.net"
+}
+
+variable "tela_social_login" {
+  description = "TelaTV Google / Apple ile giriş (modül social_login; ToDoGi deseni). Sırlar Keycloak kasası referansıdır (Vault kv/platform/keycloak-realm-vault tela_googleclientsecret, tela_applep8); kimlikler gizli değildir. null: kapalı."
+  type = object({
+    google = optional(object({
+      client_id         = string
+      client_secret_ref = string
+    }))
+    apple = optional(object({
+      client_id = string
+      team_id   = string
+      key_id    = string
+      p8_ref    = string
+    }))
+  })
+  default = {
+    google = {
+      client_id         = "841442351161-7672c10lpr6u2b3knbafflrms51h6fgq.apps.googleusercontent.com"
+      client_secret_ref = "$${vault.googleclientsecret}"
+    }
+    apple = {
+      client_id = "com.cantalay.tela.signin"
+      team_id   = "LPQN4SDJY6"
+      key_id    = "4449ULL95U"
+      p8_ref    = "$${vault.applep8}"
+    }
+  }
+}
+
+variable "tela_apple_p8" {
+  description = "TelaTV Apple .p8 içeriği (write-only, ephemeral; state'e yazılmaz). Vault kv/platform/keycloak-realm-vault tela_applep8 alanından TF_VAR_tela_apple_p8 ile verilir."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}
