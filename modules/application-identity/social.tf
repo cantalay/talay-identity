@@ -38,6 +38,7 @@ resource "keycloak_authentication_execution" "social_create_user" {
   parent_flow_alias = keycloak_authentication_flow.social_first_login[0].alias
   authenticator     = "idp-create-user-if-unique"
   requirement       = "ALTERNATIVE"
+  priority          = 10 # sıra açık: eşit öncelikte Keycloak sırayı garanti etmez
 }
 
 # Authenticator değişince yürütme yeniden oluşturulur (destroy + create); arada geçen birkaç saniyede aynı e-postalı hesabı
@@ -50,6 +51,7 @@ resource "keycloak_authentication_execution" "social_auto_link" {
   authenticator     = local.social_auto_link_authenticator
   requirement       = "ALTERNATIVE"
   depends_on        = [keycloak_authentication_execution.social_create_user]
+  priority          = 20 # sıra açık: eşit öncelikte Keycloak sırayı garanti etmez
 }
 
 # Her sosyal girişten sonra (bağ eskiden kurulmuş olsa da): parolalı + onaysız hesaba oturum açtırmaz.
